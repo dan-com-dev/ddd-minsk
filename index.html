@@ -30,7 +30,7 @@
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
     body {
       margin: 0;
       background: var(--page);
@@ -135,28 +135,70 @@
       border-radius: 7px; background: white; color: var(--ink); font-size: 20px;
     }
 
-    /* Hero */
-    .hero { padding: 37px 0 29px; }
-    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr); gap: 46px; align-items: center; }
-    .hero-copy { padding: 8px 0; }
+    /* Hero: полноширинный баннер с затемнённой фотографией */
+    .hero {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      padding: 43px 0 35px;
+      overflow: hidden;
+      color: #FFFFFF;
+      background-color: #24352E;
+      background-image:
+        linear-gradient(rgba(18, 28, 25, 0.62), rgba(18, 28, 25, 0.72)),
+        url("https://images.unsplash.com/photo-1776482128012-a47f853abd57?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000");
+      background-size: cover;
+      background-position: center 54%;
+    }
+    .hero-grid { display: block; }
+    .hero-copy { max-width: 850px; padding: 0; }
+    .hero .eyebrow {
+      color: #F1F5F9;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
     .hero h1 {
-      max-width: 690px; margin: 14px 0 13px;
-      font-size: clamp(34px, 4.5vw, 53px); line-height: 1.04;
-      font-weight: 720; letter-spacing: -.052em;
+      max-width: 820px;
+      margin: 13px 0 12px;
+      color: #FFFFFF;
+      font-size: clamp(34px, 4.3vw, 52px);
+      line-height: 1.06;
+      font-weight: 730;
+      letter-spacing: -.05em;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.35);
     }
-    .hero-lead { max-width: 625px; margin: 0; color: #526174; font-size: clamp(15px, 1.5vw, 17px); line-height: 1.6; }
-    .hero-meta { display: flex; flex-wrap: wrap; gap: 15px 20px; margin-top: 21px; color: #536274; font-size: 12px; }
+    .hero-lead {
+      max-width: 690px;
+      margin: 0;
+      color: #F1F5F9;
+      font-size: clamp(15px, 1.5vw, 17px);
+      line-height: 1.6;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 19px;
+      color: #F1F5F9;
+      font-size: 12px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
     .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
-    .check-icon { color: var(--accent); font-weight: 800; }
-    .hero-visual { position: relative; min-height: 300px; overflow: hidden; border-radius: 3px; background: var(--sand); }
-    .hero-visual img { width: 100%; height: 330px; object-fit: cover; }
+    .check-icon { color: #F4C58F; font-weight: 850; }
     .hero-caption {
-      position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 11px;
-      padding: 11px 14px; border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.94);
-      box-shadow: var(--shadow); max-width: calc(100% - 32px);
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      max-width: 100%;
+      margin-top: 21px;
+      padding: 9px 13px;
+      border: 1px solid rgba(255,255,255,.72);
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 5px 18px rgba(0,0,0,.13);
+      color: var(--ink);
     }
-    .caption-pin { display: grid; place-items: center; width: 34px; height: 34px; background: var(--accent-soft); color: var(--accent); font-size: 15px; }
-    .hero-caption strong { display: block; font-size: 12px; }
+    .caption-pin { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; background: var(--accent-soft); color: var(--accent); font-size: 15px; }
+    .hero-caption strong { display: block; color: var(--ink); font-size: 12px; }
     .hero-caption small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
 
     /* Catalogue controls and cards */
@@ -235,6 +277,44 @@
     .term-icon { display: grid; place-items: center; flex: 0 0 34px; height: 34px; background: var(--warm-soft); color: var(--warm); font-size: 14px; }
     .term strong { display: block; font-size: 12px; }
     .term small { display: block; color: var(--muted); font-size: 10px; }
+
+    /* About and house rules */
+    .about-section { background: #FBFAF7; border-block: 1px solid var(--line); }
+    .about-layout {
+      display: grid;
+      grid-template-columns: minmax(240px, .78fr) minmax(0, 1.22fr);
+      gap: 30px;
+      align-items: start;
+    }
+    .about-intro h2 {
+      margin: 8px 0 13px;
+      font-size: clamp(25px, 3vw, 34px);
+      line-height: 1.13;
+      letter-spacing: -.04em;
+    }
+    .about-intro p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.72; }
+    .about-intro p:last-child { margin-bottom: 0; }
+    .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .rule-card {
+      min-width: 0;
+      padding: 18px 18px 17px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      box-shadow: 0 3px 14px rgba(37, 51, 46, .035);
+    }
+    .rule-number {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--warm);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .rule-number::before { content: ""; width: 17px; height: 1px; background: currentColor; }
+    .rule-card h3 { margin: 10px 0 7px; font-size: 14px; line-height: 1.3; letter-spacing: -.01em; }
+    .rule-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.62; }
 
     /* Map and contacts */
     .location-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(270px, .65fr); gap: 20px; align-items: stretch; min-width: 0; }
@@ -346,7 +426,7 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    @media (max-width: 860px) and (min-width: 721px) {
+    @media (max-width: 1020px) and (min-width: 721px) {
       .header-inner { gap: 12px; }
       .main-nav {
         position: absolute; top: 100%; left: 0; right: 0; display: none; align-items: stretch;
@@ -362,10 +442,9 @@
 
     @media (max-width: 960px) {
       .main-nav { gap: 17px; }
-      .hero-grid { gap: 28px; }
-      .hero-visual img { height: 310px; }
       .apartment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .about-layout { grid-template-columns: 1fr; gap: 19px; }
     }
     @media (max-width: 720px) {
       .container { width: min(100% - 30px, var(--max)); }
@@ -385,14 +464,11 @@
       .header-actions > .button { display: none; }
       .menu-toggle { display: grid; place-items: center; }
       .currency-switch button { padding: 6px 8px; }
-      .hero { padding: 28px 0 19px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 20px; }
-      .hero-copy { padding: 0; }
-      .hero h1 { max-width: 580px; margin-top: 11px; font-size: clamp(33px, 9.5vw, 45px); }
+      .hero { padding: 31px 0 27px; background-position: center center; }
+      .hero h1 { max-width: 580px; margin-top: 11px; font-size: clamp(32px, 9.2vw, 43px); }
       .hero-lead { font-size: 14px; }
-      .hero-meta { gap: 8px 13px; margin-top: 15px; font-size: 11px; }
-      .hero-visual { min-height: 0; }
-      .hero-visual img { height: 220px; }
+      .hero-meta { gap: 8px 13px; margin-top: 14px; font-size: 11px; }
+      .hero-caption { margin-top: 17px; padding: 8px 10px; }
       .catalogue { padding-top: 13px; }
       .section-heading { align-items: start; flex-direction: column; gap: 8px; margin-bottom: 17px; }
       .section-heading p { font-size: 12px; }
@@ -406,6 +482,9 @@
       .amenities { min-height: 0; }
       .benefits-grid { grid-template-columns: 1fr 1fr; }
       .benefit { min-height: 142px; padding: 15px 13px; }
+      .about-layout { gap: 17px; }
+      .rules-grid { grid-template-columns: 1fr; gap: 10px; }
+      .rule-card { padding: 16px; }
       .benefit h3 { margin-top: 10px; font-size: 13px; }
       .terms-strip { grid-template-columns: 1fr; gap: 13px; padding: 15px; }
       .location-grid { grid-template-columns: 1fr; gap: 13px; }
@@ -424,6 +503,7 @@
       .brand-copy strong { font-size: 14px; }
       .currency-switch button { padding-inline: 6px; font-size: 10px; }
       .hero h1 { font-size: 32px; }
+      .hero-meta { flex-direction: column; align-items: flex-start; gap: 7px; }
       .card-bottom { align-items: stretch; flex-direction: column; }
       .book-button { width: 100%; }
       .benefits-grid { grid-template-columns: 1fr; }
@@ -445,6 +525,7 @@
       <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
         <a href="#apartments">Квартиры</a>
         <a href="#conditions">Условия</a>
+        <a href="#about">О нас</a>
         <a href="#location">Карта</a>
         <a href="#contacts">Контакты</a>
       </nav>
@@ -462,20 +543,17 @@
   </header>
 
   <main id="top">
-    <section class="hero">
+    <section class="hero" aria-labelledby="heroTitle">
       <div class="container hero-grid">
         <div class="hero-copy">
           <span class="eyebrow">Посуточная аренда · Минск</span>
-          <h1>Однокомнатные квартиры на сутки в Минске</h1>
+          <h1 id="heroTitle">Однокомнатные квартиры на сутки в Минске</h1>
           <p class="hero-lead">Прямая аренда без посредников рядом с Чижовка-Ареной. Бесконтактное заселение 24/7, отчётные документы.</p>
           <div class="hero-meta">
             <span><b class="check-icon" aria-hidden="true">✓</b> Заезд в любое время</span>
             <span><b class="check-icon" aria-hidden="true">✓</b> Связь напрямую</span>
             <span><b class="check-icon" aria-hidden="true">✓</b> Оплата разными способами</span>
           </div>
-        </div>
-        <div class="hero-visual">
-          <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Светлая современная гостиная" fetchpriority="high">
           <div class="hero-caption">
             <span class="caption-pin" aria-hidden="true">⌖</span>
             <span><strong>Рядом с Чижовка-Ареной</strong><small>ул. Ташкентская, 19 · Минск</small></span>
@@ -639,6 +717,40 @@
           <div class="term"><span class="term-icon" aria-hidden="true">◷</span><span><strong>Заезд с 14:00</strong><small>Ранний заезд — по согласованию</small></span></div>
           <div class="term"><span class="term-icon" aria-hidden="true">⌁</span><span><strong>Выезд до 12:00</strong><small>Продление — при наличии возможности</small></span></div>
           <div class="term"><span class="term-icon" aria-hidden="true">▤</span><span><strong>Отчётные документы</strong><small>Договор, чек и акт для командированных</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about" aria-labelledby="aboutTitle">
+      <div class="container about-layout">
+        <div class="about-intro">
+          <span class="eyebrow">DDD · Прямая аренда</span>
+          <h2 id="aboutTitle">О нас и правила проживания</h2>
+          <p>DDD — сервис прямой аренды однокомнатных квартир в Минске рядом с Чижовка-Ареной. Работаем без посредников и скрытых комиссий, оформляем проживание официально.</p>
+          <p>Следим за состоянием каждой квартиры и готовим её к приезду гостей: проверяем оснащение, проводим уборку и меняем постельное бельё. Администратор остаётся на связи и помогает согласовать заселение, в том числе в позднее или раннее время.</p>
+          <p>Чтобы проживание было спокойным и безопасным для всех, просим соблюдать несколько простых правил.</p>
+        </div>
+        <div class="rules-grid" aria-label="Правила проживания">
+          <article class="rule-card">
+            <span class="rule-number">01 / Соседи</span>
+            <h3>Тишина и уважение к соседям</h3>
+            <p>Соблюдайте режим тишины с 23:00 до 07:00. Квартиры не сдаются для шумных вечеринок и мероприятий.</p>
+          </article>
+          <article class="rule-card">
+            <span class="rule-number">02 / Порядок</span>
+            <h3>Чистота и порядок</h3>
+            <p>Перед каждым заездом проводим полную уборку и меняем бельё. Просим поддерживать аккуратность во время проживания и не курить в квартире.</p>
+          </article>
+          <article class="rule-card">
+            <span class="rule-number">03 / Безопасность</span>
+            <h3>Безопасность</h3>
+            <p>Заселение проводится только по паспорту и договору. Соблюдайте правила пожарной и бытовой безопасности, не передавайте коды и ключи посторонним.</p>
+          </article>
+          <article class="rule-card">
+            <span class="rule-number">04 / Бережное отношение</span>
+            <h3>Ответственное пользование</h3>
+            <p>Бережно относитесь к мебели, бытовой технике и сантехнике. Если что-то случайно сломалось, сразу сообщите администратору.</p>
+          </article>
         </div>
       </div>
     </section>
