@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f9f7">
+  <meta name="theme-color" content="#F6F5F2">
   <meta name="description" content="Однокомнатные квартиры на сутки и на часы в Минске рядом с Чижовка-Ареной. Бесконтактное заселение, отчётные документы, связь напрямую.">
   <title>DDD — квартиры на сутки в Минске</title>
   <link rel="preconnect" href="https://images.unsplash.com">
@@ -12,17 +12,20 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
     :root {
-      --page: #f8f9f7;
-      --surface: #ffffff;
-      --ink: #1e293b;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --accent: #2c5e50;
-      --accent-dark: #21483d;
-      --accent-soft: #eaf1ed;
-      --sand: #f1eee8;
+      --page: #F6F5F2;
+      --surface: #FFFFFF;
+      --ink: #25332E;
+      --muted: #69756F;
+      --line: #E5E2DC;
+      --accent: #1F5E4B;
+      --accent-dark: #164436;
+      --accent-soft: #EAF2ED;
+      --warm: #C87D32;
+      --warm-soft: #FDF4E7;
+      --sand: #F4F0E8;
+      --footer: #182B26;
       --radius: 16px;
-      --shadow: 0 12px 32px rgba(30, 41, 59, .07);
+      --shadow: 0 12px 32px rgba(37, 51, 46, .08);
       --max: 1180px;
     }
 
@@ -43,7 +46,7 @@
     button, select { font: inherit; }
     button { cursor: pointer; }
     button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible {
-      outline: 3px solid rgba(44, 94, 80, .28);
+      outline: 3px solid rgba(31, 94, 75, .28);
       outline-offset: 3px;
     }
     .container { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
@@ -78,13 +81,19 @@
     /* Header */
     .site-header {
       position: sticky;
-      z-index: 50;
       top: 0;
-      background: rgba(248, 249, 247, .94);
-      border-bottom: 1px solid rgba(226, 232, 240, .9);
-      backdrop-filter: blur(14px);
+      z-index: 2000;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
     }
-    .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 26px; }
+    .container.header-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      box-sizing: border-box;
+    }
+    .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
     .brand { display: inline-flex; align-items: center; gap: 11px; flex: 0 0 auto; }
     .brand-mark {
       display: grid; place-items: center;
@@ -111,7 +120,7 @@
       border: 0; border-radius: 5px; background: transparent; color: var(--muted);
       padding: 6px 9px; font-size: 11px; font-weight: 750;
     }
-    .currency-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+    .currency-switch button[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
     .button {
       display: inline-flex; align-items: center; justify-content: center; gap: 9px;
       min-height: 45px; padding: 0 18px; border: 1px solid var(--accent);
@@ -198,7 +207,7 @@
     .card-content { padding: 17px 17px 16px; }
     .card-topline { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
     .apartment-name { margin: 0; font-size: 18px; line-height: 1.2; letter-spacing: -.025em; }
-    .room-tag { flex: 0 0 auto; padding: 4px 7px; background: var(--accent-soft); color: var(--accent); font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+    .room-tag { flex: 0 0 auto; padding: 4px 7px; background: var(--warm-soft); color: var(--warm); font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
     .card-address { margin: 8px 0 13px; color: var(--muted); font-size: 11px; line-height: 1.45; }
     .specs { display: flex; flex-wrap: wrap; gap: 7px 13px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
     .spec { display: inline-flex; align-items: center; gap: 6px; color: #475569; font-size: 11px; }
@@ -215,22 +224,62 @@
     .empty-state { display: none; padding: 24px; border: 1px dashed var(--line); color: var(--muted); text-align: center; }
 
     /* Benefits and terms */
-    .benefits-section { background: #f0f3f0; border-block: 1px solid #e5eae5; }
-    .benefits-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid #e0e7e1; background: #e0e7e1; }
-    .benefit { min-height: 152px; padding: 20px 17px; background: #f6f8f5; }
-    .benefit-number { color: #7a9a8d; font-family: Georgia, serif; font-size: 12px; }
+    .benefits-section { background: #F8F3EA; border-block: 1px solid #E9E0D3; }
+    .benefits-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid #E5E2DC; background: #E5E2DC; }
+    .benefit { min-height: 152px; padding: 20px 17px; background: #FFFFFF; }
+    .benefit-number { color: var(--warm); font-family: Georgia, serif; font-size: 12px; font-weight: 750; }
     .benefit h3 { margin: 13px 0 6px; font-size: 14px; letter-spacing: -.01em; }
     .benefit p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
     .terms-strip { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 16px; margin-top: 17px; padding: 17px 19px; background: #fff; border: 1px solid var(--line); }
     .term { display: flex; align-items: center; gap: 11px; }
-    .term-icon { display: grid; place-items: center; flex: 0 0 34px; height: 34px; background: var(--accent-soft); color: var(--accent); font-size: 14px; }
+    .term-icon { display: grid; place-items: center; flex: 0 0 34px; height: 34px; background: var(--warm-soft); color: var(--warm); font-size: 14px; }
     .term strong { display: block; font-size: 12px; }
     .term small { display: block; color: var(--muted); font-size: 10px; }
 
     /* Map and contacts */
-    .location-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(270px, .65fr); gap: 20px; align-items: stretch; }
-    .map-frame { min-height: 350px; overflow: hidden; border: 1px solid var(--line); background: #e8ece8; }
-    #map { width: 100%; height: 350px; }
+    .location-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(270px, .65fr); gap: 20px; align-items: stretch; min-width: 0; }
+    .location-grid > * { min-width: 0; }
+    .map-frame { position: relative; isolation: isolate; width: 100%; min-width: 0; min-height: 350px; overflow: hidden; border: 1px solid var(--line); background: #EAEDE7; }
+    #map {
+      position: relative;
+      z-index: 1 !important;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 350px;
+      box-sizing: border-box;
+    }
+    #map .leaflet-pane,
+    #map .leaflet-top,
+    #map .leaflet-bottom {
+      position: relative;
+      z-index: 1 !important;
+    }
+    /* Слои сохраняют штатную геометрию Leaflet, но остаются внутри локального z-index карты. */
+    #map .leaflet-map-pane,
+    #map .leaflet-tile-pane,
+    #map .leaflet-overlay-pane,
+    #map .leaflet-shadow-pane,
+    #map .leaflet-marker-pane,
+    #map .leaflet-tooltip-pane,
+    #map .leaflet-popup-pane { position: absolute !important; }
+    #map .leaflet-control-container {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    #map .leaflet-top,
+    #map .leaflet-bottom {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      pointer-events: none;
+    }
+    #map .leaflet-left,
+    #map .leaflet-right { float: none; }
     .map-fallback { display: none; height: 350px; padding: 30px; align-content: center; justify-items: start; background: linear-gradient(135deg,#e9eee9,#f7f8f5); }
     .map-fallback p { max-width: 360px; color: var(--muted); }
     .location-card { display: flex; flex-direction: column; justify-content: space-between; padding: 23px; border: 1px solid var(--line); background: white; }
@@ -256,7 +305,7 @@
     .faq-answer p { margin: 0; }
 
     /* Footer */
-    .site-footer { margin-top: 45px; padding: 34px 0 18px; background: #202b2a; color: #f3f5f2; }
+    .site-footer { margin-top: 45px; padding: 34px 0 18px; background: var(--footer); color: #F3F5F2; }
     .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 30px; padding-bottom: 27px; }
     .footer-brand .brand-mark { border-color: #9ab5a8; color: #dce8e1; }
     .footer-brand .brand-copy span { color: #b7c2bd; }
@@ -291,11 +340,25 @@
     .video-close { position: absolute; z-index: 2; top: 10px; right: 10px; border-color: rgba(255,255,255,.4); background: rgba(15,23,42,.65); color: white; }
     .video-fallback { display: none; padding: 24px; color: white; font-size: 13px; }
     .toast {
-      position: fixed; z-index: 100; right: 20px; bottom: 20px; max-width: min(390px, calc(100% - 40px));
-      padding: 12px 15px; background: #1e293b; color: white; box-shadow: var(--shadow); font-size: 12px;
+      position: fixed; z-index: 2100; right: 20px; bottom: 20px; max-width: min(390px, calc(100% - 40px));
+      padding: 12px 15px; background: var(--footer); color: white; box-shadow: var(--shadow); font-size: 12px;
       opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s ease, transform .2s ease;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) and (min-width: 721px) {
+      .header-inner { gap: 12px; }
+      .main-nav {
+        position: absolute; top: 100%; left: 0; right: 0; display: none; align-items: stretch;
+        padding: 10px 20px 15px; border-bottom: 1px solid var(--line); background: #ffffff;
+        box-shadow: 0 12px 18px rgba(37, 51, 46, .08); margin: 0;
+      }
+      .main-nav.is-open { display: grid; gap: 0; }
+      .main-nav a { padding: 11px 5px; border-bottom: 1px solid var(--line); }
+      .main-nav a:last-child { border-bottom: 0; }
+      .header-actions { gap: 8px; margin-left: auto; }
+      .menu-toggle { display: grid; place-items: center; }
+    }
 
     @media (max-width: 960px) {
       .main-nav { gap: 17px; }
@@ -312,7 +375,7 @@
       .brand-copy span { display: none; }
       .main-nav {
         position: absolute; top: 65px; left: 0; right: 0; display: none; align-items: stretch;
-        padding: 10px 15px 15px; border-bottom: 1px solid var(--line); background: var(--page);
+        padding: 10px 15px 15px; border-bottom: 1px solid var(--line); background: #ffffff;
         box-shadow: 0 12px 18px rgba(30,41,59,.06); margin: 0;
       }
       .main-nav.is-open { display: grid; gap: 0; }
@@ -390,6 +453,7 @@
         <div class="currency-switch" role="group" aria-label="Выбор валюты">
           <button type="button" data-currency="BYN" aria-pressed="true">BYN</button>
           <button type="button" data-currency="USD" aria-pressed="false">USD</button>
+          <button type="button" data-currency="RUB" aria-pressed="false">RUB</button>
         </div>
         <a class="button" href="#contacts">Связаться <span aria-hidden="true">↗</span></a>
         <button class="menu-toggle" id="menuToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">☰</button>
@@ -690,9 +754,13 @@
     (() => {
       'use strict';
 
-      const RATE_BYN_PER_USD = 3.2;
+      // Официальные курсы НБРБ на 10.12.2026: 1 USD = 3,0276 BYN;
+      // 100 RUB = 3,6661 BYN. Для цен используется заданное округление:
+      // 3,03 BYN за USD и 0,0367 BYN за RUB.
+      const RATE_BYN_PER_USD = 3.03;
+      const RATE_BYN_PER_RUB = 0.0367;
       const VIBER_URL = 'viber://chat?number=%2B375444771921';
-      const CURRENCY_LABELS = { BYN: 'BYN', USD: 'USD' };
+      const numberFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
       const galleryPhotos = {
         'apt-1': [
           'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85',
@@ -731,9 +799,14 @@
 
       function formatPrice(value) {
         if (currentCurrency === 'USD') {
-          return `${(value / RATE_BYN_PER_USD).toFixed(2).replace('.', ',')} USD`;
+          const amount = Math.round(value / RATE_BYN_PER_USD);
+          return `~${numberFormat.format(amount)} $`;
         }
-        return `${Math.round(value)} BYN`;
+        if (currentCurrency === 'RUB') {
+          const amount = Math.round((value / RATE_BYN_PER_RUB) / 100) * 100;
+          return `~${numberFormat.format(amount)} ₽`;
+        }
+        return `${numberFormat.format(Math.round(value))} BYN`;
       }
 
       function refreshPrices() {
@@ -814,7 +887,7 @@
           image.alt = 'Фотография интерьера временно недоступна';
           image.style.objectFit = 'contain';
           image.style.background = '#e9eee9';
-          const fallbackSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#e9eee9"/><path d="M0 570 300 360l190 130 210-220 500 350v180H0Z" fill="#d7e2da"/><text x="600" y="430" text-anchor="middle" font-family="Arial,sans-serif" font-size="44" fill="#2c5e50">DDD · фото интерьера</text></svg>';
+          const fallbackSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#e9eee9"/><path d="M0 570 300 360l190 130 210-220 500 350v180H0Z" fill="#d7e2da"/><text x="600" y="430" text-anchor="middle" font-family="Arial,sans-serif" font-size="44" fill="#1F5E4B">DDD · фото интерьера</text></svg>';
           image.src = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(fallbackSvg)}`;
         });
         gallery.querySelector('.video-trigger').addEventListener('click', () => openVideo(gallery.closest('.apartment-card')));
@@ -875,7 +948,7 @@
         window.location.href = VIBER_URL;
       });
 
-      // Валюта: курс фиксирован в соответствии с заданием и не является онлайн-курсом.
+      // Пересчёт выполняется по зафиксированным расчётным курсам; это не банковский курс продажи валюты.
       document.querySelectorAll('[data-currency]').forEach((button) => {
         button.addEventListener('click', () => {
           currentCurrency = button.dataset.currency;
@@ -930,7 +1003,13 @@
             maxZoom: 19,
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
           }).addTo(map);
-          const marker = L.marker([53.8449, 27.6285]).addTo(map);
+          const marker = L.circleMarker([53.8449, 27.6285], {
+            radius: 9,
+            color: '#FFFFFF',
+            weight: 3,
+            fillColor: '#1F5E4B',
+            fillOpacity: 1
+          }).addTo(map);
           marker.bindPopup('<strong>DDD — Квартиры на сутки</strong><br>Минск, ул. Ташкентская, 19').openPopup();
           window.setTimeout(() => map.invalidateSize(), 150);
         } catch (error) {
