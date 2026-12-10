@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f7">
+  <meta name="description" content="Однокомнатные квартиры на сутки и на часы в Минске рядом с Чижовка-Ареной. Бесконтактное заселение, отчётные документы, связь напрямую.">
+  <title>DDD — квартиры на сутки в Минске</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root {
+      --page: #f8f9f7;
+      --surface: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2c5e50;
+      --accent-dark: #21483d;
+      --accent-soft: #eaf1ed;
+      --sand: #f1eee8;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(30, 41, 59, .07);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.modal-open { overflow: hidden; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid rgba(44, 94, 80, .28);
+      outline-offset: 3px;
+    }
+    .container { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 23px; height: 1px; background: currentColor; }
+    .section { padding: 48px 0; }
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+    .section-heading h2 {
+      margin: 7px 0 0;
+      font-size: clamp(25px, 3vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -.035em;
+      font-weight: 700;
+    }
+    .section-heading p { max-width: 440px; margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      z-index: 50;
+      top: 0;
+      background: rgba(248, 249, 247, .94);
+      border-bottom: 1px solid rgba(226, 232, 240, .9);
+      backdrop-filter: blur(14px);
+    }
+    .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 26px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; flex: 0 0 auto; }
+    .brand-mark {
+      display: grid; place-items: center;
+      width: 42px; height: 42px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.08em;
+    }
+    .brand-copy { display: flex; flex-direction: column; line-height: 1.12; }
+    .brand-copy strong { font-size: 16px; letter-spacing: .16em; }
+    .brand-copy span { margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .04em; }
+    .main-nav { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+    .main-nav a { color: #475569; font-size: 13px; font-weight: 600; transition: color .18s ease; }
+    .main-nav a:hover { color: var(--accent); }
+    .header-actions { display: flex; align-items: center; gap: 13px; }
+    .currency-switch {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 3px; border: 1px solid var(--line); border-radius: 7px; background: white;
+    }
+    .currency-switch button {
+      border: 0; border-radius: 5px; background: transparent; color: var(--muted);
+      padding: 6px 9px; font-size: 11px; font-weight: 750;
+    }
+    .currency-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 45px; padding: 0 18px; border: 1px solid var(--accent);
+      background: var(--accent); color: white; border-radius: 7px;
+      font-size: 13px; font-weight: 700; transition: background .18s ease, transform .18s ease, border-color .18s ease;
+    }
+    .button:hover { background: var(--accent-dark); border-color: var(--accent-dark); transform: translateY(-1px); }
+    .button-outline { background: transparent; color: var(--accent); }
+    .button-outline:hover { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent); }
+    .menu-toggle {
+      display: none; width: 42px; height: 42px; border: 1px solid var(--line);
+      border-radius: 7px; background: white; color: var(--ink); font-size: 20px;
+    }
+
+    /* Hero */
+    .hero { padding: 37px 0 29px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr); gap: 46px; align-items: center; }
+    .hero-copy { padding: 8px 0; }
+    .hero h1 {
+      max-width: 690px; margin: 14px 0 13px;
+      font-size: clamp(34px, 4.5vw, 53px); line-height: 1.04;
+      font-weight: 720; letter-spacing: -.052em;
+    }
+    .hero-lead { max-width: 625px; margin: 0; color: #526174; font-size: clamp(15px, 1.5vw, 17px); line-height: 1.6; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 15px 20px; margin-top: 21px; color: #536274; font-size: 12px; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .check-icon { color: var(--accent); font-weight: 800; }
+    .hero-visual { position: relative; min-height: 300px; overflow: hidden; border-radius: 3px; background: var(--sand); }
+    .hero-visual img { width: 100%; height: 330px; object-fit: cover; }
+    .hero-caption {
+      position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 11px;
+      padding: 11px 14px; border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.94);
+      box-shadow: var(--shadow); max-width: calc(100% - 32px);
+    }
+    .caption-pin { display: grid; place-items: center; width: 34px; height: 34px; background: var(--accent-soft); color: var(--accent); font-size: 15px; }
+    .hero-caption strong { display: block; font-size: 12px; }
+    .hero-caption small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+
+    /* Catalogue controls and cards */
+    .catalogue { padding-top: 22px; }
+    .catalogue-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      margin: 0 0 20px; padding: 13px 15px; border: 1px solid var(--line); background: #fff;
+    }
+    .toolbar-title { display: flex; flex-direction: column; }
+    .toolbar-title strong { font-size: 13px; }
+    .toolbar-title span { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .toolbar-fields { display: flex; align-items: center; gap: 10px; }
+    .field-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+    .field-label select {
+      min-height: 37px; min-width: 128px; padding: 0 30px 0 10px;
+      border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--ink); font-size: 12px;
+    }
+    .apartment-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .apartment-card {
+      min-width: 0; overflow: hidden; background: var(--surface);
+      border: 1px solid var(--line); box-shadow: 0 4px 18px rgba(30, 41, 59, .035);
+      transition: box-shadow .2s ease, transform .2s ease;
+    }
+    .apartment-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+    .gallery { position: relative; overflow: hidden; background: var(--sand); }
+    .gallery-viewport { position: relative; overflow: hidden; aspect-ratio: 1.42 / 1; touch-action: pan-y; }
+    .gallery-image { width: 100%; height: 100%; object-fit: cover; transition: opacity .2s ease; }
+    .gallery-count {
+      position: absolute; top: 12px; left: 12px; padding: 5px 8px;
+      background: rgba(30,41,59,.74); color: white; font-size: 10px; letter-spacing: .03em;
+    }
+    .gallery-controls { position: absolute; inset: 0 10px 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+    .gallery-arrow {
+      display: grid; place-items: center; width: 34px; height: 34px; border: 0;
+      background: rgba(255,255,255,.93); color: var(--ink); border-radius: 50%;
+      font-size: 20px; line-height: 1; pointer-events: auto; box-shadow: 0 2px 9px rgba(0,0,0,.13);
+    }
+    .gallery-arrow:hover { background: var(--accent); color: white; }
+    .gallery-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: end; justify-content: space-between; padding: 25px 12px 11px; background: linear-gradient(transparent, rgba(15,23,42,.48)); }
+    .gallery-dots { display: flex; align-items: center; gap: 5px; }
+    .gallery-dot { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.55); }
+    .gallery-dot[aria-current="true"] { width: 18px; border-radius: 5px; background: white; }
+    .video-trigger {
+      border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.95); color: var(--ink);
+      padding: 6px 9px; border-radius: 4px; font-size: 10px; font-weight: 700;
+    }
+    .video-trigger:hover { background: var(--accent); border-color: var(--accent); color: white; }
+    .card-content { padding: 17px 17px 16px; }
+    .card-topline { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+    .apartment-name { margin: 0; font-size: 18px; line-height: 1.2; letter-spacing: -.025em; }
+    .room-tag { flex: 0 0 auto; padding: 4px 7px; background: var(--accent-soft); color: var(--accent); font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+    .card-address { margin: 8px 0 13px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .specs { display: flex; flex-wrap: wrap; gap: 7px 13px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .spec { display: inline-flex; align-items: center; gap: 6px; color: #475569; font-size: 11px; }
+    .spec b { color: var(--ink); font-weight: 700; }
+    .amenities-title { margin: 13px 0 8px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .amenities { display: flex; flex-wrap: wrap; gap: 6px; min-height: 54px; }
+    .amenity { padding: 4px 7px; border: 1px solid var(--line); color: #526174; font-size: 10px; border-radius: 3px; }
+    .card-bottom { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin-top: 16px; }
+    .price-block { display: flex; flex-direction: column; }
+    .price-value { font-size: 22px; line-height: 1; font-weight: 750; letter-spacing: -.04em; white-space: nowrap; }
+    .price-note { margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .book-button { min-height: 40px; padding-inline: 13px; white-space: nowrap; }
+    .catalogue-note { margin: 13px 0 0; color: var(--muted); font-size: 11px; }
+    .empty-state { display: none; padding: 24px; border: 1px dashed var(--line); color: var(--muted); text-align: center; }
+
+    /* Benefits and terms */
+    .benefits-section { background: #f0f3f0; border-block: 1px solid #e5eae5; }
+    .benefits-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid #e0e7e1; background: #e0e7e1; }
+    .benefit { min-height: 152px; padding: 20px 17px; background: #f6f8f5; }
+    .benefit-number { color: #7a9a8d; font-family: Georgia, serif; font-size: 12px; }
+    .benefit h3 { margin: 13px 0 6px; font-size: 14px; letter-spacing: -.01em; }
+    .benefit p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .terms-strip { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 16px; margin-top: 17px; padding: 17px 19px; background: #fff; border: 1px solid var(--line); }
+    .term { display: flex; align-items: center; gap: 11px; }
+    .term-icon { display: grid; place-items: center; flex: 0 0 34px; height: 34px; background: var(--accent-soft); color: var(--accent); font-size: 14px; }
+    .term strong { display: block; font-size: 12px; }
+    .term small { display: block; color: var(--muted); font-size: 10px; }
+
+    /* Map and contacts */
+    .location-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(270px, .65fr); gap: 20px; align-items: stretch; }
+    .map-frame { min-height: 350px; overflow: hidden; border: 1px solid var(--line); background: #e8ece8; }
+    #map { width: 100%; height: 350px; }
+    .map-fallback { display: none; height: 350px; padding: 30px; align-content: center; justify-items: start; background: linear-gradient(135deg,#e9eee9,#f7f8f5); }
+    .map-fallback p { max-width: 360px; color: var(--muted); }
+    .location-card { display: flex; flex-direction: column; justify-content: space-between; padding: 23px; border: 1px solid var(--line); background: white; }
+    .location-card h3 { margin: 8px 0 8px; font-size: 20px; line-height: 1.2; }
+    .location-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .location-details { display: grid; gap: 12px; margin-top: 23px; }
+    .location-detail { display: flex; align-items: start; gap: 9px; color: #475569; font-size: 12px; }
+    .location-detail span:first-child { width: 17px; color: var(--accent); }
+    .location-card .button { margin-top: 24px; width: 100%; }
+
+    /* FAQ */
+    .faq-section { padding-top: 15px; }
+    .faq-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 50px; }
+    .faq-intro h2 { margin: 9px 0 10px; font-size: clamp(25px, 3vw, 34px); line-height: 1.12; letter-spacing: -.04em; }
+    .faq-intro p { margin: 0; max-width: 330px; color: var(--muted); font-size: 13px; }
+    .faq-list { border-top: 1px solid var(--line); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 0; list-style: none; cursor: pointer; font-size: 14px; font-weight: 650; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; color: var(--accent); font-size: 22px; font-weight: 400; line-height: 1; }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-answer { max-width: 650px; padding: 0 36px 17px 0; color: var(--muted); font-size: 12px; }
+    .faq-answer p { margin: 0; }
+
+    /* Footer */
+    .site-footer { margin-top: 45px; padding: 34px 0 18px; background: #202b2a; color: #f3f5f2; }
+    .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 30px; padding-bottom: 27px; }
+    .footer-brand .brand-mark { border-color: #9ab5a8; color: #dce8e1; }
+    .footer-brand .brand-copy span { color: #b7c2bd; }
+    .footer-brand p { max-width: 300px; margin: 15px 0 0; color: #bac5c0; font-size: 11px; }
+    .footer-column h3 { margin: 4px 0 13px; color: #a9beb4; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+    .footer-links { display: grid; gap: 8px; }
+    .footer-links a, .footer-links span { width: fit-content; color: #edf2ef; font-size: 12px; transition: color .18s ease; }
+    .footer-links a:hover { color: #b9d1c5; }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-top: 15px; border-top: 1px solid rgba(226,232,240,.15); color: #aab8b1; font-size: 10px; }
+
+    /* Dialogs */
+    dialog {
+      width: min(460px, calc(100% - 28px)); max-width: none; max-height: min(90vh, 760px);
+      padding: 0; border: 1px solid var(--line); background: white; color: var(--ink); box-shadow: 0 24px 80px rgba(15,23,42,.28);
+    }
+    dialog::backdrop { background: rgba(15,23,42,.55); backdrop-filter: blur(3px); }
+    .dialog-inner { padding: 25px; }
+    .dialog-head { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+    .dialog-head h2 { margin: 5px 0 0; font-size: 23px; line-height: 1.15; letter-spacing: -.035em; }
+    .dialog-close { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border: 1px solid var(--line); background: white; color: var(--muted); font-size: 20px; }
+    .dialog-description { margin: 14px 0 17px; color: var(--muted); font-size: 12px; }
+    .booking-summary { margin: 0 0 17px; padding: 12px 13px; background: #f5f7f5; border: 1px solid var(--line); }
+    .booking-summary strong { display: block; font-size: 13px; }
+    .booking-summary span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .messenger-button { display: flex; width: 100%; justify-content: center; margin-top: 9px; min-height: 48px; font-size: 13px; }
+    .messenger-viber { color: var(--accent); background: white; }
+    .messenger-viber:hover { color: var(--accent-dark); background: var(--accent-soft); }
+    .messenger-note { margin: 14px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .dialog-video { width: min(900px, calc(100% - 24px)); background: #101716; border-color: #101716; }
+    .video-dialog-inner { position: relative; padding: 0; background: #101716; }
+    .video-dialog-inner video { display: block; width: 100%; max-height: 78vh; background: #101716; }
+    .video-close { position: absolute; z-index: 2; top: 10px; right: 10px; border-color: rgba(255,255,255,.4); background: rgba(15,23,42,.65); color: white; }
+    .video-fallback { display: none; padding: 24px; color: white; font-size: 13px; }
+    .toast {
+      position: fixed; z-index: 100; right: 20px; bottom: 20px; max-width: min(390px, calc(100% - 40px));
+      padding: 12px 15px; background: #1e293b; color: white; box-shadow: var(--shadow); font-size: 12px;
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .main-nav { gap: 17px; }
+      .hero-grid { gap: 28px; }
+      .hero-visual img { height: 310px; }
+      .apartment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .container { width: min(100% - 30px, var(--max)); }
+      .section { padding: 33px 0; }
+      .header-inner { min-height: 66px; gap: 12px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand-copy span { display: none; }
+      .main-nav {
+        position: absolute; top: 65px; left: 0; right: 0; display: none; align-items: stretch;
+        padding: 10px 15px 15px; border-bottom: 1px solid var(--line); background: var(--page);
+        box-shadow: 0 12px 18px rgba(30,41,59,.06); margin: 0;
+      }
+      .main-nav.is-open { display: grid; gap: 0; }
+      .main-nav a { padding: 11px 5px; border-bottom: 1px solid var(--line); }
+      .main-nav a:last-child { border-bottom: 0; }
+      .header-actions { gap: 8px; margin-left: auto; }
+      .header-actions > .button { display: none; }
+      .menu-toggle { display: grid; place-items: center; }
+      .currency-switch button { padding: 6px 8px; }
+      .hero { padding: 28px 0 19px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 20px; }
+      .hero-copy { padding: 0; }
+      .hero h1 { max-width: 580px; margin-top: 11px; font-size: clamp(33px, 9.5vw, 45px); }
+      .hero-lead { font-size: 14px; }
+      .hero-meta { gap: 8px 13px; margin-top: 15px; font-size: 11px; }
+      .hero-visual { min-height: 0; }
+      .hero-visual img { height: 220px; }
+      .catalogue { padding-top: 13px; }
+      .section-heading { align-items: start; flex-direction: column; gap: 8px; margin-bottom: 17px; }
+      .section-heading p { font-size: 12px; }
+      .catalogue-toolbar { align-items: stretch; flex-direction: column; gap: 12px; margin-bottom: 14px; padding: 12px; }
+      .toolbar-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .field-label { align-items: start; flex-direction: column; gap: 5px; }
+      .field-label select { width: 100%; min-width: 0; }
+      .apartment-grid { grid-template-columns: 1fr; gap: 14px; }
+      .gallery-viewport { aspect-ratio: 1.5 / 1; }
+      .card-content { padding: 15px; }
+      .amenities { min-height: 0; }
+      .benefits-grid { grid-template-columns: 1fr 1fr; }
+      .benefit { min-height: 142px; padding: 15px 13px; }
+      .benefit h3 { margin-top: 10px; font-size: 13px; }
+      .terms-strip { grid-template-columns: 1fr; gap: 13px; padding: 15px; }
+      .location-grid { grid-template-columns: 1fr; gap: 13px; }
+      .map-frame, #map, .map-fallback { min-height: 285px; height: 285px; }
+      .location-card { padding: 19px; }
+      .faq-layout { grid-template-columns: 1fr; gap: 17px; }
+      .faq-intro h2 { margin-bottom: 7px; }
+      .faq-item summary { padding: 15px 0; font-size: 13px; }
+      .site-footer { margin-top: 25px; padding-top: 27px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px 17px; }
+      .footer-brand { grid-column: 1 / -1; }
+      .footer-bottom { align-items: start; flex-direction: column; gap: 6px; }
+    }
+    @media (max-width: 380px) {
+      .container { width: calc(100% - 24px); }
+      .brand-copy strong { font-size: 14px; }
+      .currency-switch button { padding-inline: 6px; font-size: 10px; }
+      .hero h1 { font-size: 32px; }
+      .card-bottom { align-items: stretch; flex-direction: column; }
+      .book-button { width: 100%; }
+      .benefits-grid { grid-template-columns: 1fr; }
+      .benefit { min-height: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="DDD — на главную">
+        <span class="brand-mark" aria-hidden="true">DDD</span>
+        <span class="brand-copy"><strong>DDD</strong><span>КВАРТИРЫ НА СУТКИ · МИНСК</span></span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Основная навигация">
+        <a href="#apartments">Квартиры</a>
+        <a href="#conditions">Условия</a>
+        <a href="#location">Карта</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="currency-switch" role="group" aria-label="Выбор валюты">
+          <button type="button" data-currency="BYN" aria-pressed="true">BYN</button>
+          <button type="button" data-currency="USD" aria-pressed="false">USD</button>
+        </div>
+        <a class="button" href="#contacts">Связаться <span aria-hidden="true">↗</span></a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mainNav">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Посуточная аренда · Минск</span>
+          <h1>Однокомнатные квартиры на сутки в Минске</h1>
+          <p class="hero-lead">Прямая аренда без посредников рядом с Чижовка-Ареной. Бесконтактное заселение 24/7, отчётные документы.</p>
+          <div class="hero-meta">
+            <span><b class="check-icon" aria-hidden="true">✓</b> Заезд в любое время</span>
+            <span><b class="check-icon" aria-hidden="true">✓</b> Связь напрямую</span>
+            <span><b class="check-icon" aria-hidden="true">✓</b> Оплата разными способами</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Светлая современная гостиная" fetchpriority="high">
+          <div class="hero-caption">
+            <span class="caption-pin" aria-hidden="true">⌖</span>
+            <span><strong>Рядом с Чижовка-Ареной</strong><small>ул. Ташкентская, 19 · Минск</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section catalogue" id="apartments">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Выберите вариант</span><h2>Квартиры</h2></div>
+          <p>Три однокомнатные квартиры рядом с Чижовка-Ареной. Стоимость зависит от формата аренды и срока проживания.</p>
+        </div>
+
+        <div class="catalogue-toolbar" aria-label="Фильтры каталога">
+          <div class="toolbar-title"><strong>Подбор квартиры</strong><span>В каталоге: <span id="resultCount">3</span> варианта</span></div>
+          <div class="toolbar-fields">
+            <label class="field-label" for="rentType">Тип аренды
+              <select id="rentType">
+                <option value="day">На сутки</option>
+                <option value="hour">На часы · 3 часа</option>
+              </select>
+            </label>
+            <label class="field-label" for="sortPrice">Сортировка
+              <select id="sortPrice">
+                <option value="asc">Сначала дешевле</option>
+                <option value="desc">Сначала дороже</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="apartment-grid" id="apartmentGrid">
+          <article class="apartment-card" data-name="Квартира №1 — Светлая" data-daily-price="110" data-hourly-price="35" data-video="https://videos.pexels.com/video-files/3769951/3769951-hd_1920_1080_25fps.mp4" data-video-page="https://www.pexels.com/video/modern-living-room-3769951/">
+            <div class="gallery" data-gallery="apt-1">
+              <div class="gallery-viewport">
+                <img class="gallery-image" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Интерьер квартиры №1 — гостиная" loading="lazy">
+                <span class="gallery-count">01 / 05</span>
+                <div class="gallery-controls">
+                  <button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button>
+                  <button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button>
+                </div>
+                <div class="gallery-bottom">
+                  <div class="gallery-dots" aria-label="Выбрать фото">
+                    <button class="gallery-dot" type="button" aria-label="Фото 1" aria-current="true"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 2" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 3" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 4" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 5" aria-current="false"></button>
+                  </div>
+                  <button class="video-trigger" type="button">▶ Видеообзор</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="card-topline"><h3 class="apartment-name">Квартира №1 — Светлая</h3><span class="room-tag">1 комната</span></div>
+              <p class="card-address">г. Минск, ул. Ташкентская, 19 (р-н Чижовка-Арена)</p>
+              <div class="specs">
+                <span class="spec">▧ <b>36 м²</b></span><span class="spec">⌂ 5 этаж</span><span class="spec">♙ 2 места</span>
+              </div>
+              <p class="amenities-title">В квартире</p>
+              <div class="amenities"><span class="amenity">Wi-Fi</span><span class="amenity">Smart TV</span><span class="amenity">Стиральная машина</span><span class="amenity">Фен</span><span class="amenity">Посуда</span><span class="amenity">Чай и кофе</span></div>
+              <div class="card-bottom">
+                <div class="price-block"><strong class="price-value" data-price>110 BYN</strong><span class="price-note" data-price-note>за сутки</span></div>
+                <button class="button book-button" type="button" data-book>Забронировать <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </article>
+
+          <article class="apartment-card" data-name="Квартира №2 — Спокойная" data-daily-price="125" data-hourly-price="35" data-video="https://videos.pexels.com/video-files/7647259/7647259-hd_1920_1080_25fps.mp4" data-video-page="https://www.pexels.com/video/woman-looking-around-the-apartment-7647259/">
+            <div class="gallery" data-gallery="apt-2">
+              <div class="gallery-viewport">
+                <img class="gallery-image" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Интерьер квартиры №2 — гостиная и кухня" loading="lazy">
+                <span class="gallery-count">01 / 05</span>
+                <div class="gallery-controls">
+                  <button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button>
+                  <button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button>
+                </div>
+                <div class="gallery-bottom">
+                  <div class="gallery-dots" aria-label="Выбрать фото">
+                    <button class="gallery-dot" type="button" aria-label="Фото 1" aria-current="true"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 2" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 3" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 4" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 5" aria-current="false"></button>
+                  </div>
+                  <button class="video-trigger" type="button">▶ Видеообзор</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="card-topline"><h3 class="apartment-name">Квартира №2 — Спокойная</h3><span class="room-tag">1 комната</span></div>
+              <p class="card-address">г. Минск, ул. Ташкентская, 19 (р-н Чижовка-Арена)</p>
+              <div class="specs">
+                <span class="spec">▧ <b>40 м²</b></span><span class="spec">⌂ 8 этаж</span><span class="spec">♙ 2+2 места</span>
+              </div>
+              <p class="amenities-title">В квартире</p>
+              <div class="amenities"><span class="amenity">Wi-Fi</span><span class="amenity">Smart TV</span><span class="amenity">Стиральная машина</span><span class="amenity">Фен</span><span class="amenity">Посуда</span><span class="amenity">Чай и кофе</span></div>
+              <div class="card-bottom">
+                <div class="price-block"><strong class="price-value" data-price>125 BYN</strong><span class="price-note" data-price-note>за сутки</span></div>
+                <button class="button book-button" type="button" data-book>Забронировать <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </article>
+
+          <article class="apartment-card" data-name="Квартира №3 — Просторная" data-daily-price="140" data-hourly-price="35" data-video="https://videos.pexels.com/video-files/28913793/28913793-hd_1920_1080_25fps.mp4" data-video-page="https://www.pexels.com/video/cozy-budget-accommodation-room-interior-28913793/">
+            <div class="gallery" data-gallery="apt-3">
+              <div class="gallery-viewport">
+                <img class="gallery-image" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Интерьер квартиры №3 — просторная гостиная" loading="lazy">
+                <span class="gallery-count">01 / 05</span>
+                <div class="gallery-controls">
+                  <button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button>
+                  <button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button>
+                </div>
+                <div class="gallery-bottom">
+                  <div class="gallery-dots" aria-label="Выбрать фото">
+                    <button class="gallery-dot" type="button" aria-label="Фото 1" aria-current="true"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 2" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 3" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 4" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 5" aria-current="false"></button>
+                  </div>
+                  <button class="video-trigger" type="button">▶ Видеообзор</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="card-topline"><h3 class="apartment-name">Квартира №3 — Просторная</h3><span class="room-tag">1 комната</span></div>
+              <p class="card-address">г. Минск, ул. Ташкентская, 19 (р-н Чижовка-Арена)</p>
+              <div class="specs">
+                <span class="spec">▧ <b>42 м²</b></span><span class="spec">⌂ 12 этаж</span><span class="spec">♙ 2+2 места</span>
+              </div>
+              <p class="amenities-title">В квартире</p>
+              <div class="amenities"><span class="amenity">Wi-Fi</span><span class="amenity">Smart TV</span><span class="amenity">Стиральная машина</span><span class="amenity">Фен</span><span class="amenity">Посуда</span><span class="amenity">Чай и кофе</span></div>
+              <div class="card-bottom">
+                <div class="price-block"><strong class="price-value" data-price>140 BYN</strong><span class="price-note" data-price-note>за сутки</span></div>
+                <button class="button book-button" type="button" data-book>Забронировать <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="empty-state" id="emptyState">По выбранным условиям квартир нет.</div>
+        <p class="catalogue-note">Фотографии интерьеров в этом примере — иллюстративные изображения со стоковых площадок, не подтверждённые фотографии конкретных объектов. Наличие квартиры и итоговую стоимость уточняйте перед бронированием.</p>
+      </div>
+    </section>
+
+    <section class="section benefits-section" id="conditions">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Перед заселением</span><h2>Условия проживания</h2></div>
+          <p>Основные детали можно согласовать с менеджером до подтверждения бронирования.</p>
+        </div>
+        <div class="benefits-grid">
+          <article class="benefit"><span class="benefit-number">01 / ЗАСЕЛЕНИЕ</span><h3>Без личной встречи</h3><p>Бесконтактное заселение 24/7. Доступ через электронный замок или мини-сейф; инструкцию отправим заранее.</p></article>
+          <article class="benefit"><span class="benefit-number">02 / ОПЛАТА</span><h3>Удобный способ оплаты</h3><p>Наличные, банковские карты, ЕРИП или безналичный расчёт. Способ оплаты согласуем при бронировании.</p></article>
+          <article class="benefit"><span class="benefit-number">03 / ДОКУМЕНТЫ</span><h3>Для командировок</h3><p>Предоставляем отчётные документы: договор, чек и акт. Сообщите об этом при оформлении заявки.</p></article>
+          <article class="benefit"><span class="benefit-number">04 / РЕЖИМ</span><h3>Понятное время заезда</h3><p>Стандартный заезд — с 14:00, выезд — до 12:00. Ранний заезд возможен по предварительному согласованию.</p></article>
+        </div>
+        <div class="terms-strip">
+          <div class="term"><span class="term-icon" aria-hidden="true">◷</span><span><strong>Заезд с 14:00</strong><small>Ранний заезд — по согласованию</small></span></div>
+          <div class="term"><span class="term-icon" aria-hidden="true">⌁</span><span><strong>Выезд до 12:00</strong><small>Продление — при наличии возможности</small></span></div>
+          <div class="term"><span class="term-icon" aria-hidden="true">▤</span><span><strong>Отчётные документы</strong><small>Договор, чек и акт для командированных</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="location">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Расположение</span><h2>Рядом с Чижовка-Ареной</h2></div>
+          <p>Адрес, указанный для всех трёх вариантов: ул. Ташкентская, 19, Минск.</p>
+        </div>
+        <div class="location-grid">
+          <div class="map-frame">
+            <div id="map" role="region" aria-label="Интерактивная карта расположения DDD"></div>
+            <div class="map-fallback" id="mapFallback">
+              <strong>Карта временно недоступна</strong>
+              <p>Откройте расположение в OpenStreetMap по указанным координатам.</p>
+              <a class="button button-outline" href="https://www.openstreetmap.org/?mlat=53.8449&amp;mlon=27.6285#map=16/53.8449/27.6285" target="_blank" rel="noopener">Открыть карту ↗</a>
+            </div>
+          </div>
+          <aside class="location-card">
+            <div>
+              <span class="eyebrow">DDD · Минск</span>
+              <h3>Ташкентская, 19</h3>
+              <p>Район Чижовка-Аренa. Точное расположение отмечено на карте.</p>
+              <div class="location-details">
+                <div class="location-detail"><span aria-hidden="true">⌖</span><span>г. Минск, ул. Ташкентская, 19</span></div>
+                <div class="location-detail"><span aria-hidden="true">◎</span><span>Координаты: 53.8449, 27.6285</span></div>
+                <div class="location-detail"><span aria-hidden="true">◷</span><span>Бесконтактное заселение — 24/7</span></div>
+              </div>
+            </div>
+            <a class="button button-outline" href="https://www.openstreetmap.org/?mlat=53.8449&amp;mlon=27.6285#map=16/53.8449/27.6285" target="_blank" rel="noopener">Построить маршрут ↗</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq-section" id="faq">
+      <div class="container faq-layout">
+        <div class="faq-intro">
+          <span class="eyebrow">Коротко о главном</span>
+          <h2>Частые вопросы</h2>
+          <p>Если нужного ответа нет, напишите или позвоните — уточним условия по конкретной дате.</p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item"><summary>Как проходит заселение?</summary><div class="faq-answer"><p>После подтверждения бронирования менеджер согласует время и отправит инструкцию для бесконтактного доступа. Заехать можно круглосуточно, по предварительной договорённости.</p></div></details>
+          <details class="faq-item"><summary>Нужен ли залог?</summary><div class="faq-answer"><p>Условия залога зависят от объекта и срока проживания. Наличие, сумму и порядок возврата сообщим до подтверждения бронирования.</p></div></details>
+          <details class="faq-item"><summary>Предоставляете отчётные документы?</summary><div class="faq-answer"><p>Да. По запросу оформляются договор, чек и акт. Сообщите, что документы нужны для командировки, до заселения.</p></div></details>
+          <details class="faq-item"><summary>Можно ли снять квартиру на пару часов?</summary><div class="faq-answer"><p>Да, предусмотрен почасовой формат — от 35 BYN за 3 часа. Доступность времени и окончательную цену нужно согласовать с менеджером.</p></div></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contacts">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="DDD — вверх страницы">
+            <span class="brand-mark" aria-hidden="true">DDD</span>
+            <span class="brand-copy"><strong>DDD</strong><span>КВАРТИРЫ НА СУТКИ · МИНСК</span></span>
+          </a>
+          <p>Однокомнатные квартиры рядом с Чижовка-Ареной. Прямая связь, бесконтактное заселение и документы для командировок.</p>
+        </div>
+        <div class="footer-column">
+          <h3>Связаться</h3>
+          <div class="footer-links">
+            <a href="tel:+375444771921">+375 (44) 477-19-21</a>
+            <a href="https://t.me/tyxch" target="_blank" rel="noopener">Telegram: @tyxch ↗</a>
+            <a href="viber://chat?number=%2B375444771921">Viber: +375 44 477-19-21</a>
+            <a href="mailto:danirondandan@gmail.com">danirondandan@gmail.com</a>
+          </div>
+        </div>
+        <div class="footer-column">
+          <h3>Адрес и разделы</h3>
+          <div class="footer-links">
+            <span>Минск, ул. Ташкентская, 19</span>
+            <a href="#apartments">Квартиры</a>
+            <a href="#conditions">Условия проживания</a>
+            <a href="#location">Расположение на карте</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="currentYear">2026</span> DDD. Информация на сайте требует подтверждения при бронировании.</span><a href="#top">Наверх ↑</a></div>
+    </div>
+  </footer>
+
+  <dialog id="bookingModal" aria-labelledby="bookingTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div><span class="eyebrow">Заявка на бронирование</span><h2 id="bookingTitle">Связаться с нами</h2></div>
+        <button class="dialog-close" type="button" data-close-booking aria-label="Закрыть окно">×</button>
+      </div>
+      <p class="dialog-description">Выберите мессенджер. В сообщении уже будут указаны выбранная квартира и её текущая цена.</p>
+      <div class="booking-summary"><strong id="bookingApartment">Квартира</strong><span id="bookingPrice">Цена</span></div>
+      <a class="button messenger-button" id="telegramBooking" href="https://t.me/tyxch" target="_blank" rel="noopener">Написать в Telegram ↗</a>
+      <a class="button button-outline messenger-button messenger-viber" id="viberBooking" href="viber://chat?number=%2B375444771921">Написать в Viber ↗</a>
+      <p class="messenger-note">Для Viber текст заявки копируется автоматически. После открытия чата вставьте его в поле сообщения и отправьте. Сам протокол Viber для обычной ссылки на номер не гарантирует автоподстановку текста.</p>
+    </div>
+  </dialog>
+
+  <dialog id="videoModal" class="dialog-video" aria-label="Видеообзор квартиры">
+    <div class="video-dialog-inner">
+      <button class="dialog-close video-close" type="button" data-close-video aria-label="Закрыть видео">×</button>
+      <video id="apartmentVideo" controls playsinline preload="metadata"></video>
+      <div class="video-fallback" id="videoFallback">Видео не удалось загрузить. <a id="videoPageLink" href="#" target="_blank" rel="noopener">Откройте видео на Pexels ↗</a></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const RATE_BYN_PER_USD = 3.2;
+      const VIBER_URL = 'viber://chat?number=%2B375444771921';
+      const CURRENCY_LABELS = { BYN: 'BYN', USD: 'USD' };
+      const galleryPhotos = {
+        'apt-1': [
+          'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85'
+        ],
+        'apt-2': [
+          'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1615874694520-474822394e73?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85'
+        ],
+        'apt-3': [
+          'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85'
+        ]
+      };
+
+      const bookingModal = document.getElementById('bookingModal');
+      const videoModal = document.getElementById('videoModal');
+      const videoElement = document.getElementById('apartmentVideo');
+      const toast = document.getElementById('toast');
+      const rentType = document.getElementById('rentType');
+      const sortPrice = document.getElementById('sortPrice');
+      const apartmentGrid = document.getElementById('apartmentGrid');
+      const emptyState = document.getElementById('emptyState');
+      let currentCurrency = 'BYN';
+      let activeBooking = null;
+      let toastTimer = null;
+
+      function formatPrice(value) {
+        if (currentCurrency === 'USD') {
+          return `${(value / RATE_BYN_PER_USD).toFixed(2).replace('.', ',')} USD`;
+        }
+        return `${Math.round(value)} BYN`;
+      }
+
+      function refreshPrices() {
+        document.querySelectorAll('.apartment-card').forEach((card) => {
+          const isHourly = rentType.value === 'hour';
+          const amount = Number(isHourly ? card.dataset.hourlyPrice : card.dataset.dailyPrice);
+          const priceNode = card.querySelector('[data-price]');
+          const noteNode = card.querySelector('[data-price-note]');
+          priceNode.textContent = formatPrice(amount);
+          noteNode.textContent = isHourly ? 'за 3 часа · от' : 'за сутки';
+        });
+        if (activeBooking) updateBookingDialog(activeBooking);
+      }
+
+      function updateBookingDialog(card) {
+        const isHourly = rentType.value === 'hour';
+        const amount = Number(isHourly ? card.dataset.hourlyPrice : card.dataset.dailyPrice);
+        const price = `${formatPrice(amount)} ${isHourly ? 'за 3 часа' : 'за сутки'}`;
+        const apartmentName = card.dataset.name;
+        const message = `Здравствуйте! Хочу забронировать ${apartmentName} (цена: ${price}).`;
+        document.getElementById('bookingApartment').textContent = apartmentName;
+        document.getElementById('bookingPrice').textContent = price;
+        document.getElementById('telegramBooking').href = `https://t.me/tyxch?text=${encodeURIComponent(message)}`;
+        document.getElementById('viberBooking').dataset.message = message;
+        activeBooking = card;
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('show'), 3400);
+      }
+
+      function openBooking(card) {
+        updateBookingDialog(card);
+        if (typeof bookingModal.showModal === 'function') bookingModal.showModal();
+        else bookingModal.setAttribute('open', '');
+        document.body.classList.add('modal-open');
+      }
+
+      function closeDialog(dialog) {
+        if (typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+        if (!bookingModal.open && !videoModal.open) document.body.classList.remove('modal-open');
+      }
+
+      // Галерея: стрелки, точки и свайп на сенсорных экранах.
+      document.querySelectorAll('.gallery').forEach((gallery) => {
+        const key = gallery.dataset.gallery;
+        const photos = galleryPhotos[key] || [];
+        const image = gallery.querySelector('.gallery-image');
+        const count = gallery.querySelector('.gallery-count');
+        const dots = Array.from(gallery.querySelectorAll('.gallery-dot'));
+        const viewport = gallery.querySelector('.gallery-viewport');
+        let current = 0;
+        let touchStartX = 0;
+
+        function showPhoto(nextIndex) {
+          current = (nextIndex + photos.length) % photos.length;
+          image.dataset.fallbackUsed = 'false';
+          image.src = photos[current];
+          image.alt = `Интерьер квартиры, фото ${current + 1}`;
+          count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(photos.length).padStart(2, '0')}`;
+          dots.forEach((dot, index) => dot.setAttribute('aria-current', index === current ? 'true' : 'false'));
+        }
+        gallery.querySelector('.gallery-prev').addEventListener('click', () => showPhoto(current - 1));
+        gallery.querySelector('.gallery-next').addEventListener('click', () => showPhoto(current + 1));
+        dots.forEach((dot, index) => dot.addEventListener('click', () => showPhoto(index)));
+        viewport.addEventListener('touchstart', (event) => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
+        viewport.addEventListener('touchend', (event) => {
+          const delta = event.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(delta) > 42) showPhoto(current + (delta < 0 ? 1 : -1));
+        }, { passive: true });
+        image.addEventListener('error', () => {
+          if (image.dataset.fallbackUsed === 'true') return;
+          image.dataset.fallbackUsed = 'true';
+          image.alt = 'Фотография интерьера временно недоступна';
+          image.style.objectFit = 'contain';
+          image.style.background = '#e9eee9';
+          const fallbackSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#e9eee9"/><path d="M0 570 300 360l190 130 210-220 500 350v180H0Z" fill="#d7e2da"/><text x="600" y="430" text-anchor="middle" font-family="Arial,sans-serif" font-size="44" fill="#2c5e50">DDD · фото интерьера</text></svg>';
+          image.src = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(fallbackSvg)}`;
+        });
+        gallery.querySelector('.video-trigger').addEventListener('click', () => openVideo(gallery.closest('.apartment-card')));
+      });
+
+      function openVideo(card) {
+        const videoUrl = card.dataset.video;
+        const videoPage = card.dataset.videoPage;
+        const fallback = document.getElementById('videoFallback');
+        const pageLink = document.getElementById('videoPageLink');
+        fallback.style.display = 'none';
+        videoElement.style.display = 'block';
+        videoElement.src = videoUrl;
+        pageLink.href = videoPage;
+        videoElement.onerror = () => {
+          videoElement.style.display = 'none';
+          fallback.style.display = 'block';
+        };
+        if (typeof videoModal.showModal === 'function') videoModal.showModal();
+        else videoModal.setAttribute('open', '');
+        document.body.classList.add('modal-open');
+        const playPromise = videoElement.play();
+        if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+      }
+
+      document.querySelectorAll('[data-book]').forEach((button) => {
+        button.addEventListener('click', () => openBooking(button.closest('.apartment-card')));
+      });
+      document.querySelector('[data-close-booking]').addEventListener('click', () => closeDialog(bookingModal));
+      document.querySelector('[data-close-video]').addEventListener('click', () => closeDialog(videoModal));
+      bookingModal.addEventListener('click', (event) => { if (event.target === bookingModal) closeDialog(bookingModal); });
+      videoModal.addEventListener('click', (event) => { if (event.target === videoModal) closeDialog(videoModal); });
+      bookingModal.addEventListener('close', () => { if (!videoModal.open) document.body.classList.remove('modal-open'); });
+      videoModal.addEventListener('close', () => {
+        videoElement.pause();
+        videoElement.removeAttribute('src');
+        videoElement.load();
+        if (!bookingModal.open) document.body.classList.remove('modal-open');
+      });
+
+      // Telegram передаёт текст в URL. Viber открывает чат по номеру; сообщение копируется отдельно.
+      document.getElementById('viberBooking').addEventListener('click', (event) => {
+        event.preventDefault();
+        const message = event.currentTarget.dataset.message || 'Здравствуйте! Хочу забронировать квартиру.';
+        const helper = document.createElement('textarea');
+        helper.value = message;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        try { document.execCommand('copy'); } catch (error) { /* Резервный метод для старых браузеров. */ }
+        helper.remove();
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(message).catch(() => {});
+        }
+        showToast('Текст заявки скопирован. Вставьте его в открывшемся чате Viber.');
+        window.location.href = VIBER_URL;
+      });
+
+      // Валюта: курс фиксирован в соответствии с заданием и не является онлайн-курсом.
+      document.querySelectorAll('[data-currency]').forEach((button) => {
+        button.addEventListener('click', () => {
+          currentCurrency = button.dataset.currency;
+          document.querySelectorAll('[data-currency]').forEach((item) => item.setAttribute('aria-pressed', item === button ? 'true' : 'false'));
+          refreshPrices();
+        });
+      });
+
+      function applyCatalogueControls() {
+        const cards = Array.from(apartmentGrid.querySelectorAll('.apartment-card'));
+        const key = rentType.value === 'hour' ? 'hourlyPrice' : 'dailyPrice';
+        cards.sort((a, b) => {
+          const difference = Number(a.dataset[key]) - Number(b.dataset[key]);
+          return sortPrice.value === 'asc' ? difference : -difference;
+        });
+        cards.forEach((card) => apartmentGrid.appendChild(card));
+        document.getElementById('resultCount').textContent = String(cards.length);
+        emptyState.style.display = cards.length ? 'none' : 'block';
+        refreshPrices();
+      }
+      rentType.addEventListener('change', applyCatalogueControls);
+      sortPrice.addEventListener('change', applyCatalogueControls);
+
+      // Мобильная навигация.
+      const menuToggle = document.getElementById('menuToggle');
+      const mainNav = document.getElementById('mainNav');
+      menuToggle.addEventListener('click', () => {
+        const isOpen = mainNav.classList.toggle('is-open');
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        menuToggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
+        menuToggle.textContent = isOpen ? '×' : '☰';
+      });
+      mainNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+        mainNav.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Открыть меню');
+        menuToggle.textContent = '☰';
+      }));
+
+      // Карта Leaflet + OpenStreetMap по координатам, заданным в техническом задании.
+      function initMap() {
+        const mapNode = document.getElementById('map');
+        const fallback = document.getElementById('mapFallback');
+        if (typeof L === 'undefined') {
+          mapNode.style.display = 'none';
+          fallback.style.display = 'grid';
+          return;
+        }
+        try {
+          const map = L.map('map', { scrollWheelZoom: false }).setView([53.8449, 27.6285], 16);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+          }).addTo(map);
+          const marker = L.marker([53.8449, 27.6285]).addTo(map);
+          marker.bindPopup('<strong>DDD — Квартиры на сутки</strong><br>Минск, ул. Ташкентская, 19').openPopup();
+          window.setTimeout(() => map.invalidateSize(), 150);
+        } catch (error) {
+          mapNode.style.display = 'none';
+          fallback.style.display = 'grid';
+        }
+      }
+
+      document.getElementById('currentYear').textContent = String(new Date().getFullYear());
+      applyCatalogueControls();
+      initMap();
+    })();
+  </script>
+</body>
+</html>
