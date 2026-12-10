@@ -146,7 +146,7 @@
       background-color: #24352E;
       background-image:
         linear-gradient(rgba(18, 28, 25, 0.62), rgba(18, 28, 25, 0.72)),
-        url("https://images.unsplash.com/photo-1776482128012-a47f853abd57?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000");
+        url("./photo1.jpg");
       background-size: cover;
       background-position: center 54%;
     }
@@ -251,6 +251,7 @@
     .apartment-name { margin: 0; font-size: 18px; line-height: 1.2; letter-spacing: -.025em; }
     .room-tag { flex: 0 0 auto; padding: 4px 7px; background: var(--warm-soft); color: var(--warm); font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
     .card-address { margin: 8px 0 13px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .card-description { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.55; }
     .specs { display: flex; flex-wrap: wrap; gap: 7px 13px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
     .spec { display: inline-flex; align-items: center; gap: 6px; color: #475569; font-size: 11px; }
     .spec b { color: var(--ink); font-weight: 700; }
@@ -566,11 +567,11 @@
       <div class="container">
         <div class="section-heading">
           <div><span class="eyebrow">Выберите вариант</span><h2>Квартиры</h2></div>
-          <p>Три однокомнатные квартиры рядом с Чижовка-Ареной. Стоимость зависит от формата аренды и срока проживания.</p>
+          <p>Шесть однокомнатных квартир рядом с Чижовка-Ареной. Стоимость зависит от формата аренды и срока проживания.</p>
         </div>
 
         <div class="catalogue-toolbar" aria-label="Фильтры каталога">
-          <div class="toolbar-title"><strong>Подбор квартиры</strong><span>В каталоге: <span id="resultCount">3</span> варианта</span></div>
+          <div class="toolbar-title"><strong>Подбор квартиры</strong><span>В каталоге: <span id="resultCount">6 вариантов</span></span></div>
           <div class="toolbar-fields">
             <label class="field-label" for="rentType">Тип аренды
               <select id="rentType">
@@ -695,6 +696,117 @@
               </div>
             </div>
           </article>
+
+          <article class="apartment-card" data-name="Квартира №4 — Лаконичная" data-daily-price="105" data-hourly-price="35" data-video="https://videos.pexels.com/video-files/3769951/3769951-hd_1920_1080_25fps.mp4" data-video-page="https://www.pexels.com/video/modern-living-room-3769951/">
+            <div class="gallery" data-gallery="apt-4">
+              <div class="gallery-viewport">
+                <img class="gallery-image" src="https://images.unsplash.com/photo-1774716925810-e923c8206ed5?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Интерьер квартиры №4 — гостиная" loading="lazy">
+                <span class="gallery-count">01 / 05</span>
+                <div class="gallery-controls">
+                  <button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button>
+                  <button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button>
+                </div>
+                <div class="gallery-bottom">
+                  <div class="gallery-dots" aria-label="Выбрать фото">
+                    <button class="gallery-dot" type="button" aria-label="Фото 1" aria-current="true"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 2" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 3" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 4" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 5" aria-current="false"></button>
+                  </div>
+                  <button class="video-trigger" type="button">▶ Видеообзор</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="card-topline"><h3 class="apartment-name">Квартира №4 — Лаконичная</h3><span class="room-tag">1 комната</span></div>
+              <p class="card-address">г. Минск, ул. Ташкентская, 19 (р-н Чижовка-Арена)</p>
+              <p class="card-description">Практичная планировка с отдельной спальной зоной, компактной кухней и местом для спокойной работы или отдыха.</p>
+              <div class="specs">
+                <span class="spec">▧ <b>35 м²</b></span><span class="spec">⌂ 3 этаж</span><span class="spec">♙ 2 места</span>
+              </div>
+              <p class="amenities-title">В квартире</p>
+              <div class="amenities"><span class="amenity">Wi-Fi</span><span class="amenity">Smart TV</span><span class="amenity">Стиральная машина</span><span class="amenity">Фен</span><span class="amenity">Посуда</span><span class="amenity">Чай и кофе</span></div>
+              <div class="card-bottom">
+                <div class="price-block"><strong class="price-value" data-price>105 BYN</strong><span class="price-note" data-price-note>за сутки</span></div>
+                <button class="button book-button" type="button" data-book>Забронировать <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </article>
+
+          <article class="apartment-card" data-name="Квартира №5 — Семейная" data-daily-price="130" data-hourly-price="40" data-video="https://videos.pexels.com/video-files/7647259/7647259-hd_1920_1080_25fps.mp4" data-video-page="https://www.pexels.com/video/woman-looking-around-the-apartment-7647259/">
+            <div class="gallery" data-gallery="apt-5">
+              <div class="gallery-viewport">
+                <img class="gallery-image" src="https://images.unsplash.com/photo-1771888703723-01d85da1dae1?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Интерьер квартиры №5 — гостиная" loading="lazy">
+                <span class="gallery-count">01 / 05</span>
+                <div class="gallery-controls">
+                  <button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button>
+                  <button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button>
+                </div>
+                <div class="gallery-bottom">
+                  <div class="gallery-dots" aria-label="Выбрать фото">
+                    <button class="gallery-dot" type="button" aria-label="Фото 1" aria-current="true"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 2" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 3" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 4" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 5" aria-current="false"></button>
+                  </div>
+                  <button class="video-trigger" type="button">▶ Видеообзор</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="card-topline"><h3 class="apartment-name">Квартира №5 — Семейная</h3><span class="room-tag">1 комната</span></div>
+              <p class="card-address">г. Минск, ул. Ташкентская, 19 (р-н Чижовка-Арена)</p>
+              <p class="card-description">Гостиная с раскладным диваном и обеденной зоной. Подойдёт паре, небольшой семье или гостям с ребёнком.</p>
+              <div class="specs">
+                <span class="spec">▧ <b>38 м²</b></span><span class="spec">⌂ 10 этаж</span><span class="spec">♙ 2+2 места</span>
+              </div>
+              <p class="amenities-title">В квартире</p>
+              <div class="amenities"><span class="amenity">Wi-Fi</span><span class="amenity">Smart TV</span><span class="amenity">Стиральная машина</span><span class="amenity">Фен</span><span class="amenity">Посуда</span><span class="amenity">Чай и кофе</span></div>
+              <div class="card-bottom">
+                <div class="price-block"><strong class="price-value" data-price>130 BYN</strong><span class="price-note" data-price-note>за сутки</span></div>
+                <button class="button book-button" type="button" data-book>Забронировать <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </article>
+
+          <article class="apartment-card" data-name="Квартира №6 — Просторная" data-daily-price="150" data-hourly-price="45" data-video="https://videos.pexels.com/video-files/28913793/28913793-hd_1920_1080_25fps.mp4" data-video-page="https://www.pexels.com/video/cozy-budget-accommodation-room-interior-28913793/">
+            <div class="gallery" data-gallery="apt-6">
+              <div class="gallery-viewport">
+                <img class="gallery-image" src="https://images.unsplash.com/photo-1742541656775-5fc717774c02?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Интерьер квартиры №6 — гостиная" loading="lazy">
+                <span class="gallery-count">01 / 05</span>
+                <div class="gallery-controls">
+                  <button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button>
+                  <button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button>
+                </div>
+                <div class="gallery-bottom">
+                  <div class="gallery-dots" aria-label="Выбрать фото">
+                    <button class="gallery-dot" type="button" aria-label="Фото 1" aria-current="true"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 2" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 3" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 4" aria-current="false"></button>
+                    <button class="gallery-dot" type="button" aria-label="Фото 5" aria-current="false"></button>
+                  </div>
+                  <button class="video-trigger" type="button">▶ Видеообзор</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-content">
+              <div class="card-topline"><h3 class="apartment-name">Квартира №6 — Просторная</h3><span class="room-tag">1 комната</span></div>
+              <p class="card-address">г. Минск, ул. Ташкентская, 19 (р-н Чижовка-Арена)</p>
+              <p class="card-description">Самый просторный вариант в подборке: отдельная зона отдыха, полноценная кухня и достаточно мест для хранения вещей.</p>
+              <div class="specs">
+                <span class="spec">▧ <b>44 м²</b></span><span class="spec">⌂ 15 этаж</span><span class="spec">♙ 2+2 места</span>
+              </div>
+              <p class="amenities-title">В квартире</p>
+              <div class="amenities"><span class="amenity">Wi-Fi</span><span class="amenity">Smart TV</span><span class="amenity">Стиральная машина</span><span class="amenity">Фен</span><span class="amenity">Посуда</span><span class="amenity">Чай и кофе</span></div>
+              <div class="card-bottom">
+                <div class="price-block"><strong class="price-value" data-price>150 BYN</strong><span class="price-note" data-price-note>за сутки</span></div>
+                <button class="button book-button" type="button" data-book>Забронировать <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </article>
         </div>
         <div class="empty-state" id="emptyState">По выбранным условиям квартир нет.</div>
         <p class="catalogue-note">Фотографии интерьеров в этом примере — иллюстративные изображения со стоковых площадок, не подтверждённые фотографии конкретных объектов. Наличие квартиры и итоговую стоимость уточняйте перед бронированием.</p>
@@ -759,7 +871,7 @@
       <div class="container">
         <div class="section-heading">
           <div><span class="eyebrow">Расположение</span><h2>Рядом с Чижовка-Ареной</h2></div>
-          <p>Адрес, указанный для всех трёх вариантов: ул. Ташкентская, 19, Минск.</p>
+          <p>Адрес, указанный для всех шести вариантов: ул. Ташкентская, 19, Минск.</p>
         </div>
         <div class="location-grid">
           <div class="map-frame">
@@ -798,7 +910,7 @@
           <details class="faq-item"><summary>Как проходит заселение?</summary><div class="faq-answer"><p>После подтверждения бронирования менеджер согласует время и отправит инструкцию для бесконтактного доступа. Заехать можно круглосуточно, по предварительной договорённости.</p></div></details>
           <details class="faq-item"><summary>Нужен ли залог?</summary><div class="faq-answer"><p>Условия залога зависят от объекта и срока проживания. Наличие, сумму и порядок возврата сообщим до подтверждения бронирования.</p></div></details>
           <details class="faq-item"><summary>Предоставляете отчётные документы?</summary><div class="faq-answer"><p>Да. По запросу оформляются договор, чек и акт. Сообщите, что документы нужны для командировки, до заселения.</p></div></details>
-          <details class="faq-item"><summary>Можно ли снять квартиру на пару часов?</summary><div class="faq-answer"><p>Да, предусмотрен почасовой формат — от 35 BYN за 3 часа. Доступность времени и окончательную цену нужно согласовать с менеджером.</p></div></details>
+          <details class="faq-item"><summary>Можно ли снять квартиру на пару часов?</summary><div class="faq-answer"><p>Да, предусмотрен почасовой формат — от 35 до 45 BYN за 3 часа. Доступность времени и окончательную цену нужно согласовать с менеджером.</p></div></details>
         </div>
       </div>
     </section>
@@ -894,6 +1006,27 @@
           'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85',
           'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85',
           'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85'
+        ],
+        'apt-4': [
+          'https://images.unsplash.com/photo-1774716925810-e923c8206ed5?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1754611362309-71297e9f42fd?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1772797583328-f83bc3f94f80?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1761330439714-3f33c66e10a9?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1754613389158-3b13a051a81a?auto=format&fit=crop&w=1200&q=85'
+        ],
+        'apt-5': [
+          'https://images.unsplash.com/photo-1771888703723-01d85da1dae1?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1781249144484-f5969c55e54e?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1753911372224-2b56c07cc737?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1774812184032-8f55b7e18af8?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1789353527952-03bc6e3d4bae?auto=format&fit=crop&w=1200&q=85'
+        ],
+        'apt-6': [
+          'https://images.unsplash.com/photo-1742541656775-5fc717774c02?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1742490382029-98357c08f3cd?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1774716926071-fc03e73d0806?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1746061546854-1fb8b0b90862?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1783990349147-906f62b882c1?auto=format&fit=crop&w=1200&q=85'
         ]
       };
 
@@ -1077,7 +1210,11 @@
           return sortPrice.value === 'asc' ? difference : -difference;
         });
         cards.forEach((card) => apartmentGrid.appendChild(card));
-        document.getElementById('resultCount').textContent = String(cards.length);
+        const count = cards.length;
+        const lastTwo = count % 100;
+        const lastOne = count % 10;
+        const noun = lastTwo >= 11 && lastTwo <= 14 ? 'вариантов' : (lastOne === 1 ? 'вариант' : (lastOne >= 2 && lastOne <= 4 ? 'варианта' : 'вариантов'));
+        document.getElementById('resultCount').textContent = `${count} ${noun}`;
         emptyState.style.display = cards.length ? 'none' : 'block';
         refreshPrices();
       }
